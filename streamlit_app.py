@@ -1,4 +1,5 @@
 import src.core.client as client
+from src.core.metrics import MetricsCollector
 import requests
 import streamlit as st
 
@@ -32,14 +33,19 @@ if "usuario" not in st.session_state:
 if "senha" not in st.session_state:
     st.session_state.senha = " "
 
+
+def _encerrar_sessao_http():
+    sessao = st.session_state.pop("sigaa_session", None)
+    if sessao is not None:
+        try:
+            sessao.close()
+        except Exception:
+            pass
+
+
 def login():
     st.title("Bem-vindo ao simplificador do SIGAA! 📚")
     st.caption("📋 Após o login, você verá suas **notas**, **faltas** (com alerta de risco) e **saldo do RU** de todas as matérias em um só lugar — sem precisar entrar no SIGAA.")
-
-    dados_login = {
-        'user.login': st.session_state.usuario,
-        'user.senha': st.session_state.senha,
-    }
 
     _, col_centro, _ = st.columns([1, 2, 1])
     with col_centro:
@@ -53,9 +59,17 @@ def login():
 
             with st.spinner("Verificando login..."):
                 try:
-                    if client.teste_login(dados_login):
+                    _encerrar_sessao_http()
+                    metrics = MetricsCollector()
+                    resultado = client.autenticar(dados_login, metrics=metrics, fase="login")
+                    if resultado.ok:
                         st.session_state.usuario = usuario
                         st.session_state.senha = senha
+                        st.session_state.sigaa_session = resultado.session
+                        st.session_state.login_html = resultado.html
+                        st.session_state.login_url = resultado.url
+                        st.session_state.sigaa_metrics = metrics
+                        st.session_state.pop("dados_sigaa", None)
                         st.session_state.logged_in = True
                         st.rerun()
                     else:
@@ -74,7 +88,16 @@ def login():
 def logout():
     st.title("Sair")
     if st.button("Encerrar sessão", type="primary"):
-        for chave in ("logged_in", "usuario", "senha", "dados_sigaa"):
+        _encerrar_sessao_http()
+        for chave in (
+            "logged_in",
+            "usuario",
+            "senha",
+            "dados_sigaa",
+            "login_html",
+            "login_url",
+            "sigaa_metrics",
+        ):
             st.session_state.pop(chave, None)
         st.rerun()
 

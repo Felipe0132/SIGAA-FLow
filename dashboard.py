@@ -4,6 +4,7 @@ import math
 import requests
 import streamlit as st
 
+import src.core.client as client
 import src.services.sigaa_service as sigaa_service
 
 
@@ -61,7 +62,10 @@ def exibir_cartao(materia_nome, materia):
 
         if not tarefas:
             st.divider()
-            st.caption("Nenhuma tarefa futura")
+            if materia.get("tarefas_erro"):
+                st.caption("Não foi possível carregar as tarefas desta disciplina.")
+            else:
+                st.caption("Nenhuma tarefa futura")
             return
 
         st.divider()
@@ -91,7 +95,13 @@ try:
     }
     if "dados_sigaa" not in st.session_state:
         with st.spinner("Buscando dados do SIGAA..."):
-            st.session_state.dados_sigaa = sigaa_service.datas_sigaa(dados_login)
+            st.session_state.dados_sigaa = sigaa_service.datas_sigaa(
+                dados_login,
+                session=st.session_state.get("sigaa_session"),
+                login_html=st.session_state.pop("login_html", None),
+                login_url=st.session_state.pop("login_url", None),
+                metrics=st.session_state.get("sigaa_metrics"),
+            )
 
     dados = st.session_state.dados_sigaa
     nome = " ".join(dados.get("nome", "Estudante").split())
@@ -164,6 +174,18 @@ try:
         for materia_nome, materia in materias.items():
             exibir_cartao(materia_nome, materia)
 
+except client.SessaoExpiradaError:
+    sessao = st.session_state.pop("sigaa_session", None)
+    if sessao is not None:
+        try:
+            sessao.close()
+        except Exception:
+            pass
+    for chave in ("logged_in", "usuario", "senha", "dados_sigaa", "login_html", "login_url", "sigaa_metrics"):
+        st.session_state.pop(chave, None)
+    st.error("Sua sessão no SIGAA expirou. Faça login novamente.")
+    if st.button("Ir para o login"):
+        st.rerun()
 except requests.Timeout:
     st.error("O SIGAA demorou para responder. Tente carregar os dados novamente.")
     if st.button("Tentar novamente"):
