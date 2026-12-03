@@ -51,6 +51,62 @@ class TestSigaaFlowOptimization(unittest.TestCase):
         self.assertEqual(dados["nome"], fixtures.ESTUDANTE_NOME)
         self.assertEqual(dados["saldo"], "14")
 
+    def test_tarefas_com_menu_reordenado_e_sem_botao_enviar(self):
+        turma = fixtures.AVA_PAGES_POR_TURMA["TURMA_HASH_001"]
+        menu = turma["menu"].replace(">Enquetes</a>", ">Enquetes</a><a>Outro item</a>")
+        pagina = turma["tarefas"].replace('<a href="#" title="Enviar tarefa">Enviar</a>', '')
+        dados_login = {"user.login": "aluno", "user.senha": "correta"}
+        for html, erro in [(pagina, False), (menu, True)]:
+            with self.subTest(erro=erro), patch.dict(turma, menu=menu, tarefas=html), patch(
+                "src.core.client.requests.Session", make_session_factory(FakeSigaaTransport())
+            ):
+                dados = sigaa_service.datas_sigaa(dados_login)
+                materia = dados["data_materias"][fixtures.TURMAS_SPEC[0]["nome"]]
+                self.assertEqual(materia["tarefas_erro"], erro)
+                if erro:
+                    self.assertEqual(materia["tarefas"], {})
+                else:
+                    self.assertTrue(materia["tarefas"]["Lista de Árvores Balanceadas"][1])
+                    self.assertFalse(materia["tarefas"]["Trabalho Prático Grafos"][1])
+
+    def test_tarefas_de_turmas_diferentes_na_mesma_coleta(self):
+        turmas = fixtures.AVA_PAGES_POR_TURMA
+        pagina_a = """<table><tr><th>Título</th><th>Período</th></tr>
+            <tr><td>Relatório A</td><td>de 01/01/2099 às 10h00 a 10/01/2099 às 23h59</td></tr></table>"""
+        pagina_b = """<table><tr><th>Período de Entrega</th><th>Tarefa</th></tr>
+            <tr><td>de 01/01/2099 às 10:00 até 12/01/2099 às 18:30</td>
+            <td>Lista B</td><td><a title="Visualizar Tarefa Enviada/Corrigida">Ver</a></td></tr></table>"""
+        with patch.dict(turmas["TURMA_HASH_001"], tarefas=pagina_a), patch.dict(
+            turmas["TURMA_HASH_002"], tarefas=pagina_b
+        ), patch("src.core.client.requests.Session", make_session_factory(FakeSigaaTransport())):
+            dados = sigaa_service.datas_sigaa({"user.login": "aluno", "user.senha": "correta"})
+        materias = dados["data_materias"]
+        a, b = [materias[t["nome"]] for t in fixtures.TURMAS_SPEC[:2]]
+        self.assertEqual(a["tarefas"], {"Relatório A": ["10/01/2099 às 23h59", False]})
+        self.assertEqual(b["tarefas"], {"Lista B": ["12/01/2099 às 18h30", True]})
+        self.assertFalse(a["tarefas_erro"])
+        self.assertFalse(b["tarefas_erro"])
+
+    def test_status_individual_pelo_ultimo_icone(self):
+        from datetime import datetime
+        from src.parsers.tarefas_parser import get_tarefas_detalhado
+
+        pagina = """<fieldset><legend>Tarefas Individuais</legend><table>
+            <tr><th>Título</th><th>Período de Entrega</th><th>Envios</th><th></th><th></th></tr>
+            <tr><td>Entregue</td><td>a 06/12/2026 às 23h59</td><td>2</td>
+                <td class="icon"></td><td class="icon"><img src="note.png"></td></tr>
+            <tr><td>Pendente</td><td>a 06/12/2026 às 23h59</td><td>7</td>
+                <td class="icon"><img src="enviar_tarefa.png"></td><td class="icon"></td></tr>
+            </table></fieldset>"""
+        url = "https://sig.cefetmg.br/sigaa/ava/index.jsf"
+        params = {"option_tarefas": {"onclick": "'formMenu:tarefas'"},
+                  "url_atual": url, "view_state": "teste"}
+        with patch("src.parsers.tarefas_parser._request", return_value=FakeResponse(pagina, url)):
+            tarefas, erro = get_tarefas_detalhado(params, None, agora=datetime(2026, 12, 3))
+        self.assertFalse(erro)
+        self.assertEqual(tarefas, {"Entregue": ["06/12/2026 às 23h59", True],
+                                   "Pendente": ["06/12/2026 às 23h59", False]})
+
     def test_paridade_campo_a_campo_html_parser_vs_lxml(self):
         dados_login = {"user.login": "aluno", "user.senha": "correta"}
 

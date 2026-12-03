@@ -70,6 +70,8 @@ def exibir_cartao(materia_nome, materia):
 
         st.divider()
         st.markdown(f"**Tarefas futuras · {len(tarefas)}**")
+        if materia.get("tarefas_erro"):
+            st.caption("Algumas tarefas desta disciplina não puderam ser lidas.")
         for nome_tarefa, info in tarefas.items():
             data_tarefa, enviada = info[0], info[1]
             cor = "#39765d" if enviada else "#a56816"

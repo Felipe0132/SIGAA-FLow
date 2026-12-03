@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urljoin
 
 from src.core.client import SessaoExpiradaError, _request, eh_sessao_expirada
 from src.core.html_parser import parse_html
@@ -96,8 +97,12 @@ def get_options_params(materia, url_discente, session, parser=None, metrics=None
 
     paineis = soup.find_all("td", {"class": "rich-panelbar-content"})
     options_nota_freq = paineis[1].find_all("a") if len(paineis) > 1 else []
-    options3 = paineis[3].find_all("a") if len(paineis) > 3 else []
-    options_tarefas = options3[2] if len(options3) > 2 else None
+    options_tarefas = next(
+        (link for link in soup.find_all("a")
+         if link.get_text(" ", strip=True).casefold() == "tarefas"
+         and "formMenu:" in (link.get("onclick", "") + link.get("href", ""))),
+        None,
+    )
 
     if len(options_nota_freq) >= 3:
         options = options_nota_freq + [options_tarefas]
@@ -106,6 +111,7 @@ def get_options_params(materia, url_discente, session, parser=None, metrics=None
 
     return {
         "url_atual": url_ava,
+        "url_menu": urljoin(url_ava, form_menu.get("action") or url_ava),
         "view_state": view_state_notas,
         "form_inputs": form_inputs,
         "option": options,
