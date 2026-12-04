@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% from "components/metric_card.html" import metric_card %}
+{% from "components/subject_card.html" import subject_card %}
+{% from "components/subjects_table.html" import subjects_table %}
+{% from "components/panel_state.html" import render_panel_state %}
+
+{% block title %}Painel Acadêmico — SIGAA Flow{% endblock %}
+
+{% block content %}
+{% set active_nav = "dashboard" %}
+{% include "components/topbar.html" %}
+
+<main class="dashboard">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Portal do Discente · CEFET-MG</span>
+      <h1>Olá, {{ vm.nome if vm else "Estudante" }}</h1>
+      <p>Seu período acadêmico em um só lugar</p>
+    </div>
+    <div class="page-actions">
+      {% if panel_state == "ready" %}
+        <form method="post" action="{{ url_for('web.atualizar_dashboard') }}" data-refresh-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="button secondary compact" title="Buscar dados atualizados no SIGAA">
+            {{ icon("refresh", 15) }}
+            <span>Atualizar</span>
+          </button>
+        </form>
+      {% endif %}
+      <button type="button" class="button secondary compact" data-open-guide>Guia</button>
+    </div>
+  </header>
+
+  <div id="dashboard-loading" class="loading-panel" role="status" aria-live="polite" hidden>
+    <span class="spinner dark" aria-hidden="true"></span>
+    <span>Buscando dados do SIGAA...</span>
+  </div>
+
+  <div id="dashboard-content">
+    {% if panel_state != "ready" %}
+      {{ render_panel_state(panel_state, csrf_token()) }}
+    {% else %}
+      <button
+        type="button"
+        class="mobile-section-toggle"
+        data-toggle-metrics
+        aria-expanded="false"
+        aria-controls="metrics-grid"
+      >
+        <div class="mobile-section-summary">
+          <span class="eyebrow">Resumo</span>
+          <strong>{{ vm.total_disciplinas }} disc. · {{ vm.total_tarefas }} tarefas · RU {{ vm.saldo_display }}</strong>
+        </div>
+        <span class="chevron-icon">{{ icon("chevron", 18) }}</span>
+      </button>
+
+      <section id="metrics-grid" class="metrics" aria-label="Resumo acadêmico">
+        {{ metric_card("book", "Disciplinas", vm.total_disciplinas, vm.total_disciplinas_nota) }}
+        {{ metric_card("calendar", "Tarefas futuras", vm.total_tarefas_formatado, vm.tarefas_nota) }}
+        {{ metric_card("wallet", "Saldo RU", vm.saldo_display, vm.saldo_nota) }}
+      </section>
+
+      <section class="subjects-section" aria-label="Acompanhamento das disciplinas">
+        <div class="section-heading">
+          <div>
+            <h2>Acompanhamento das disciplinas</h2>
+            <p>Notas, frequência e próximas entregas.</p>
+          </div>
+          <div class="section-controls">
+            <button
+              type="button"
+              class="button secondary compact mobile-cards-action"
+              data-toggle-all-cards
+              aria-pressed="false"
+            >
+              Recolher tudo
+            </button>
+            <div class="segmented" role="group" aria-label="Visualização das disciplinas">
+              <button type="button" class="active" data-view-btn="cards" aria-pressed="true">
+                {{ icon("grid", 16) }}Cartões
+              </button>
+              <button type="button" data-view-btn="table" aria-pressed="false">
+                {{ icon("list", 17) }}Tabela
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-panel">
+          <div class="filter-search-row">
+            <label class="subject-search">
+              {{ icon("search", 17) }}
+              <input
+                type="search"
+                id="subject-search-input"
+                placeholder="Buscar disciplina..."
+                aria-label="Buscar disciplina"
+              />
+              <button type="button" id="subject-search-clear" aria-label="Limpar busca" hidden>
+                {{ icon("x", 15) }}
+              </button>
+            </label>
+            <button
+              type="button"
+              class="button secondary compact mobile-filter-toggle"
+              data-toggle-filters
+              aria-expanded="false"
+              aria-controls="filter-chips-bar"
+            >
+              <span>Filtros</span>
+              <span class="chevron-icon">{{ icon("chevron", 15) }}</span>
+            </button>
+          </div>
+
+          <div id="filter-chips-bar" class="filter-chips" role="group" aria-label="Filtrar disciplinas">
+            <button type="button" class="active" data-filter-chip="all" aria-pressed="true">
+              Todas<span>{{ vm.filter_counts.all }}</span>
+            </button>
+            <button type="button" data-filter-chip="pending" aria-pressed="false">
+              Com pendências<span>{{ vm.filter_counts.pending }}</span>
+            </button>
+            <button type="button" data-filter-chip="attendance" aria-pressed="false">
+              Atenção em faltas<span>{{ vm.filter_counts.attendance }}</span>
+            </button>
+            <button type="button" data-filter-chip="no-grade" aria-pressed="false">
+              Sem nota<span>{{ vm.filter_counts.no_grade }}</span>
+            </button>
+          </div>
+
+          <span class="filter-result" id="filter-result-count">
+            {{ vm.total_disciplinas }} {{ "disciplina" if vm.total_disciplinas == 1 else "disciplinas" }}
+          </span>
+        </div>
+
+        <div id="filter-empty" class="filter-empty" hidden>
+          <span class="state-icon">{{ icon("search", 24) }}</span>
+          <h3>Nenhuma disciplina encontrada</h3>
+          <p>Tente outro termo ou remova os filtros aplicados.</p>
+          <button type="button" class="button secondary" id="clear-filters-btn">Limpar filtros</button>
+        </div>
+
+        <div id="view-cards" class="subjects-grid">
+          {% for subject in vm.disciplinas %}
+            {{ subject_card(subject) }}
+          {% endfor %}
+        </div>
+
+        <div id="view-table" hidden>
+          {{ subjects_table(vm.disciplinas) }}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

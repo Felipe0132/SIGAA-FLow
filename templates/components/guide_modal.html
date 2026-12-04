@@ -1,0 +1,60 @@
+{% from "components/icons.html" import icon %}
+<div id="guide-modal-backdrop" class="modal-backdrop" role="presentation" hidden>
+  <section
+    id="guide-modal"
+    class="guide-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="guide-title"
+  >
+    <header class="modal-header">
+      <div>
+        <span class="eyebrow">Ajuda de configuração</span>
+        <h2 id="guide-title">Guia de Padrão do SIGAA</h2>
+      </div>
+      <button type="button" class="icon-button" data-close-guide aria-label="Fechar guia">
+        {{ icon("x") }}
+      </button>
+    </header>
+    <div class="guide-content">
+      <p class="guide-intro">
+        Certifique-se de que a estrutura das páginas no seu SIGAA corresponde ao padrão abaixo para que o sistema extraia os dados corretamente:
+      </p>
+
+      <section class="guide-section">
+        <div class="guide-title">
+          <span>01</span>
+          <h3>Tela de Notas e Situação</h3>
+        </div>
+        <figure class="guide-figure">
+          <div class="guide-browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img
+            src="{{ url_for('web.asset_file', filename='images/padrao_notas.png') }}"
+            alt="Exemplo da tela de notas e situação no SIGAA"
+            loading="lazy"
+          />
+        </figure>
+        <p>Deve exibir o nome do aluno e o resultado final da disciplina na tabela de notas.</p>
+      </section>
+
+      <section class="guide-section">
+        <div class="guide-title">
+          <span>02</span>
+          <h3>Tela de Diário de Classe / Frequência</h3>
+        </div>
+        <figure class="guide-figure">
+          <div class="guide-browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img
+            src="{{ url_for('web.asset_file', filename='images/padrao_frequencia.png') }}"
+            alt="Exemplo da tela de frequência e diário de classe no SIGAA"
+            loading="lazy"
+          />
+        </figure>
+        <p>Deve conter a tabela detalhada com as colunas Data e Situação indicando presenças e faltas.</p>
+      </section>
+    </div>
+    <footer class="modal-footer">
+      <button type="button" class="button primary" data-close-guide>Entendi</button>
+    </footer>
+  </section>
+</div>

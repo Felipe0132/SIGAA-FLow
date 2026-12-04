@@ -1,0 +1,11 @@
+{% from "components/icons.html" import icon %}
+{% macro metric_card(icon_name, label, value, note) -%}
+<article class="metric-card">
+  <div class="metric-icon metric-{{ icon_name }}">{{ icon(icon_name) }}</div>
+  <div>
+    <span>{{ label }}</span>
+    <strong>{{ value }}</strong>
+    <small>{{ note }}</small>
+  </div>
+</article>
+{%- endmacro %}

@@ -1,0 +1,44 @@
+{% from "components/icons.html" import brand, icon %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="{{ url_for('web.dashboard') }}" class="brand-link" aria-label="SIGAA Flow — Visão geral">
+      {{ brand() }}
+    </a>
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      <a href="{{ url_for('web.dashboard') }}" class="nav-link {% if active_nav == 'dashboard' %}nav-active{% endif %}">Visão geral</a>
+      <button type="button" class="nav-link" data-open-guide>Guia do SIGAA</button>
+    </nav>
+    <div class="top-actions">
+      <button
+        type="button"
+        class="icon-button theme-button"
+        data-theme-toggle
+        aria-label="Alterar tema claro ou escuro"
+        aria-pressed="false"
+        title="Alterar tema"
+      >
+        <span data-theme-icon="light" class="active">{{ icon("sun", 16) }}</span>
+        <span data-theme-icon="dark">{{ icon("moon", 16) }}</span>
+      </button>
+      <a href="{{ url_for('web.logout') }}" class="logout-button" title="Encerrar sessão">
+        {{ icon("logout", 17) }}
+        <span>Sair</span>
+      </a>
+      <button
+        type="button"
+        class="icon-button mobile-menu-toggle"
+        data-mobile-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Abrir menu"
+      >
+        {{ icon("menu", 18) }}
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-nav-drawer" class="mobile-nav" aria-label="Menu móvel" hidden>
+    <a href="{{ url_for('web.dashboard') }}" class="{% if active_nav == 'dashboard' %}nav-active{% endif %}">Visão geral</a>
+    <button type="button" data-open-guide>Guia de padrão do SIGAA</button>
+    <a href="{{ url_for('web.logout') }}" class="mobile-nav-logout">{{ icon("logout", 16) }} Encerrar sessão</a>
+  </nav>
+</header>

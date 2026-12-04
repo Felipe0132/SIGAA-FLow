@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import brand, icon %}
+
+{% block title %}Encerrar sessão — SIGAA Flow{% endblock %}
+
+{% block content %}
+<main class="centered-state">
+  {{ brand() }}
+  <section class="confirm-card">
+    <div class="state-icon">{{ icon("logout", 28) }}</div>
+    <span class="eyebrow">Sessão atual</span>
+    <h1>Encerrar sessão</h1>
+    <p>Você precisará informar suas credenciais novamente para consultar os dados do SIGAA.</p>
+    <form method="post" action="{{ url_for('web.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="button danger">Encerrar sessão</button>
+    </form>
+    <a href="{{ url_for('web.dashboard') }}" class="button secondary">Voltar ao painel</a>
+  </section>
+</main>
+{% endblock %}

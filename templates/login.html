@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import brand, icon %}
+
+{% block title %}Entrar — SIGAA Flow{% endblock %}
+
+{% block content %}
+<main class="login-shell">
+  <div class="login-top">
+    {{ brand() }}
+    <span>CEFET-MG</span>
+  </div>
+
+  <div class="login-grid">
+    <section class="login-story">
+      <span class="context-chip">Portal acadêmico simplificado</span>
+      <h1>Seu período.<br /><em>Em fluxo.</em></h1>
+      <p>Consulte suas notas, faltas (com alerta de risco), tarefas e saldo do RU em um só lugar — sem precisar navegar por várias telas do SIGAA.</p>
+      <div class="login-decoration" aria-hidden="true">
+        <div class="mini-stat">
+          <span>Resumo em um lugar</span>
+          <strong>RU · Notas · Faltas</strong>
+        </div>
+        <div class="mini-lines"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="login-card">
+      <div class="login-card-header">
+        <span class="eyebrow">Acesso seguro</span>
+        <h2>Entrar no SIGAA Flow</h2>
+        <p>Use as mesmas credenciais do SIGAA.</p>
+      </div>
+
+      <form id="login-form" method="post" action="{{ url_for('web.login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label>
+          Usuário
+          <input
+            type="text"
+            name="usuario"
+            value="{{ usuario }}"
+            autocomplete="username"
+            placeholder="Seu usuário do SIGAA"
+            aria-invalid="{{ 'true' if error_message else 'false' }}"
+            required
+          />
+        </label>
+        <label>
+          Senha
+          <input
+            type="password"
+            name="senha"
+            autocomplete="current-password"
+            placeholder="Sua senha"
+            aria-invalid="{{ 'true' if error_message else 'false' }}"
+            required
+          />
+        </label>
+
+        {% if error_message %}
+          <div class="error-message" role="alert">
+            {{ icon("alert", 18) }}
+            <span>{{ error_message }}</span>
+          </div>
+        {% endif %}
+
+        <button class="button primary login-submit" type="submit" id="login-submit-btn">
+          <span class="btn-label">Enviar</span>
+          <span class="btn-loading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            Verificando login...
+          </span>
+        </button>
+
+        <button class="button secondary" type="button" data-open-guide>Guia</button>
+      </form>
+
+      <p class="privacy-note">Suas credenciais são mantidas apenas na sessão ativa para consultar o SIGAA e não são gravadas em disco.</p>
+    </section>
+  </div>
+</main>
+{% endblock %}

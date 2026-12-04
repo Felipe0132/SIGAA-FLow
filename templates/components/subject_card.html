@@ -1,0 +1,119 @@
+{% from "components/icons.html" import icon %}
+{% macro subject_card(subject) -%}
+<article
+  class="subject-card"
+  data-subject-card
+  data-name="{{ subject.nome }}"
+  data-pending="{{ 'true' if subject.tem_pendencias else 'false' }}"
+  data-attendance="{{ 'true' if subject.atencao_faltas else 'false' }}"
+  data-no-grade="{{ 'true' if subject.sem_nota else 'false' }}"
+>
+  <header>
+    <div class="subject-header-row">
+      <div>
+        <span class="subject-kicker">Disciplina</span>
+        <h3>{{ subject.nome }}</h3>
+      </div>
+      <button
+        type="button"
+        class="card-toggle-btn"
+        data-card-toggle
+        aria-expanded="true"
+        aria-label="Recolher ou expandir {{ subject.nome }}"
+      >
+        <span class="chevron-icon">{{ icon("chevron", 18) }}</span>
+      </button>
+    </div>
+
+    <div class="card-mobile-summary">
+      <span class="summary-pill">Nota: <strong>{{ subject.nota_formatada }}</strong></span>
+      <span class="summary-pill {% if subject.faltas_excedidas > 0 %}is-danger{% elif subject.risco_alto_faltas %}is-warning{% endif %}">
+        Faltas: <strong>{{ subject.total_faltas }}/{{ subject.limite_faltas }}</strong>
+      </span>
+      <span class="summary-pill">
+        Tarefas: <strong>{{ subject.total_tarefas }}</strong>
+      </span>
+    </div>
+  </header>
+
+  <div class="subject-card-body" data-card-body>
+    <div class="subject-stats">
+      <div>
+        <span class="stat-label">
+          CH total
+          <button
+            type="button"
+            class="info-tip"
+            data-tooltip="Carga horária total do componente usada para estimar o limite de faltas."
+            aria-label="Sobre CH total"
+          >{{ icon("info", 13) }}</button>
+        </span>
+        <strong>{{ subject.total_aulas }}<small> h</small></strong>
+      </div>
+      <div>
+        <span class="stat-label">Nota total</span>
+        <strong>{{ subject.nota_formatada }}</strong>
+      </div>
+      <div>
+        <span class="stat-label">
+          Faltas restantes
+          <button
+            type="button"
+            class="info-tip"
+            data-tooltip="Calculado com limite de 25% sobre a carga horária total ({{ subject.limite_faltas }} faltas)."
+            aria-label="Sobre faltas restantes"
+          >{{ icon("info", 13) }}</button>
+        </span>
+        {% if subject.faltas_excedidas > 0 %}
+          <strong class="stat-danger">0<small> (+{{ subject.faltas_excedidas }} exced.)</small></strong>
+        {% else %}
+          <strong>{{ subject.faltas_restantes }}<small> aulas</small></strong>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="attendance">
+      <div class="attendance-label">
+        <span>Limite de faltas já usado</span>
+        <strong>{{ subject.total_faltas }}/{{ subject.limite_faltas }} faltas usadas</strong>
+      </div>
+      <div
+        class="progress-track {% if subject.faltas_excedidas > 0 %}is-danger{% elif subject.risco_alto_faltas %}is-warning{% endif %}"
+        role="progressbar"
+        aria-valuenow="{{ subject.percentual_faltas }}"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="Percentual do limite de faltas usado em {{ subject.nome }}"
+      >
+        <span style="width: {{ subject.percentual_faltas }}%"></span>
+      </div>
+    </div>
+
+    <div class="task-area">
+      <h4>Tarefas futuras <span>· {{ subject.total_tarefas }}</span></h4>
+
+      {% if subject.task_state == "empty" %}
+        <p class="empty-tasks">Nenhuma tarefa futura</p>
+      {% elif subject.task_state == "error" %}
+        <p class="task-warning">{{ icon("alert", 17) }}Não foi possível carregar as tarefas desta disciplina.</p>
+      {% endif %}
+
+      {% for task in subject.tarefas %}
+        <div class="task-row">
+          <div>
+            <strong title="{{ task.nome }}">{{ task.nome }}</strong>
+            <span>{{ task.prazo }}</span>
+          </div>
+          <span class="status {{ 'sent' if task.enviada else 'not-sent' }}">
+            {{ "Enviada" if task.enviada else "Não enviada" }}
+          </span>
+        </div>
+      {% endfor %}
+
+      {% if subject.task_state == "partial" %}
+        <p class="task-warning subtle">{{ icon("alert", 16) }}Algumas tarefas desta disciplina não puderam ser lidas.</p>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{%- endmacro %}

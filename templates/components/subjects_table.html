@@ -1,0 +1,31 @@
+{% macro subjects_table(disciplinas) -%}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Matéria</th>
+        <th>CH total</th>
+        <th>Nota</th>
+        <th>Faltas (usadas/limite)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for subject in disciplinas %}
+      <tr
+        data-subject-row
+        data-name="{{ subject.nome }}"
+        data-pending="{{ 'true' if subject.tem_pendencias else 'false' }}"
+        data-attendance="{{ 'true' if subject.atencao_faltas else 'false' }}"
+        data-no-grade="{{ 'true' if subject.sem_nota else 'false' }}"
+      >
+        <td class="cell-subject">{{ subject.nome }}</td>
+        <td data-label="CH total">{{ subject.total_aulas }}</td>
+        <td data-label="Nota">{{ subject.nota_formatada }}</td>
+        <td data-label="Faltas">{{ subject.total_faltas }}/{{ subject.limite_faltas }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="table-caption">Faltas exibidas como quantidade usada / limite estimado de 25% (por exemplo, 7/8).</p>
+{%- endmacro %}

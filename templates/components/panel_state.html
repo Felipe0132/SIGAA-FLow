@@ -1,0 +1,60 @@
+{% from "components/icons.html" import icon %}
+{% macro render_panel_state(panel_state, csrf_value="") -%}
+  {% if panel_state == "empty" %}
+    {% set icon_name = "book" %}
+    {% set title = "Nenhuma disciplina encontrada" %}
+    {% set text = "Não localizamos disciplinas ativas neste período para exibir no painel." %}
+    {% set action_label = "Atualizar dados" %}
+    {% set is_login_action = false %}
+  {% elif panel_state == "expired" %}
+    {% set icon_name = "alert" %}
+    {% set title = "Sua sessão no SIGAA expirou" %}
+    {% set text = "Por segurança, faça login novamente para consultar seus dados acadêmicos." %}
+    {% set action_label = "Ir para o login" %}
+    {% set is_login_action = true %}
+  {% elif panel_state == "timeout" %}
+    {% set icon_name = "alert" %}
+    {% set title = "O SIGAA demorou para responder" %}
+    {% set text = "A consulta excedeu o tempo de espera. Tente carregar os dados novamente." %}
+    {% set action_label = "Tentar novamente" %}
+    {% set is_login_action = false %}
+  {% elif panel_state == "offline" %}
+    {% set icon_name = "alert" %}
+    {% set title = "Não foi possível conectar ao SIGAA" %}
+    {% set text = "Verifique sua conexão com a internet e tente novamente em instantes." %}
+    {% set action_label = "Tentar novamente" %}
+    {% set is_login_action = false %}
+  {% elif panel_state == "http_error" %}
+    {% set icon_name = "alert" %}
+    {% set title = "O SIGAA retornou um erro ao carregar os dados" %}
+    {% set text = "O portal respondeu com erro HTTP. Tente novamente mais tarde." %}
+    {% set action_label = "Tentar novamente" %}
+    {% set is_login_action = false %}
+  {% elif panel_state == "parse_error" %}
+    {% set icon_name = "alert" %}
+    {% set title = "Não foi possível interpretar os dados do SIGAA" %}
+    {% set text = "A estrutura do portal pode ter mudado ou retornado uma página inesperada." %}
+    {% set action_label = "Tentar novamente" %}
+    {% set is_login_action = false %}
+  {% else %}
+    {% set icon_name = "alert" %}
+    {% set title = "Problema de comunicação com o SIGAA" %}
+    {% set text = "Ocorreu uma falha inesperada durante a consulta. Tente novamente." %}
+    {% set action_label = "Tentar novamente" %}
+    {% set is_login_action = false %}
+  {% endif %}
+
+  <section class="panel-state" role="status">
+    <div class="state-icon">{{ icon(icon_name, 28) }}</div>
+    <h2>{{ title }}</h2>
+    <p>{{ text }}</p>
+    {% if is_login_action %}
+      <a href="{{ url_for('web.login') }}" class="button primary">{{ action_label }}</a>
+    {% else %}
+      <form method="post" action="{{ url_for('web.atualizar_dashboard') }}" data-refresh-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_value }}" />
+        <button type="submit" class="button primary">{{ action_label }}</button>
+      </form>
+    {% endif %}
+  </section>
+{%- endmacro %}
