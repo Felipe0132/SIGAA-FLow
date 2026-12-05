@@ -126,7 +126,27 @@
     var submitBtn = document.getElementById("login-submit-btn");
     if (!form || !submitBtn) return;
 
+    const usuario = form.elements.usuario;
+    usuario.addEventListener("input", function () {
+      const value = usuario.value;
+      if (!/[^0-9]/.test(value)) return;
+      const position = value.slice(0, usuario.selectionStart).replace(/[^0-9]/g, "").length;
+      usuario.value = value.replace(/[^0-9]/g, "");
+      usuario.setSelectionRange(position, position);
+    });
+
+    const senha = form.elements.senha;
+    const toggle = document.getElementById("password-toggle");
+    function setVisible(visible) {
+      senha.type = visible ? "text" : "password";
+      toggle.textContent = visible ? "Ocultar senha" : "Mostrar senha";
+    }
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => setVisible(senha.type === "password"));
+    window.addEventListener("pagehide", () => setVisible(false));
+
     form.addEventListener("submit", function () {
+      setVisible(false);
       var label = submitBtn.querySelector(".btn-label");
       var loading = submitBtn.querySelector(".btn-loading");
       submitBtn.disabled = true;

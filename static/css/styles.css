@@ -518,6 +518,15 @@ html[data-theme="dark"] .button.primary:hover,
   gap: 15px;
 }
 
+.password-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.password-field label { grid-column: 1 / -1; }
+.password-field button[hidden] { display: none; }
+
 .login-card label {
   display: grid;
   gap: 7px;

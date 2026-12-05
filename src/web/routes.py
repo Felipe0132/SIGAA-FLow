@@ -108,7 +108,11 @@ def login():
         return render_template("login.html", error_message=None, usuario="")
 
     _validar_csrf()
-    usuario = request.form.get("usuario", "").strip()
+    usuario = request.form.get("usuario", "")
+    if usuario and not (usuario.isascii() and usuario.isdigit()):
+        return render_template(
+            "login.html", error_message="Use apenas números no campo Usuário.", usuario=""
+        ), 400
     senha = request.form.get("senha", "")
 
     if not usuario or not senha:

@@ -31,13 +31,15 @@
         <p>Use as mesmas credenciais do SIGAA.</p>
       </div>
 
-      <form id="login-form" method="post" action="{{ url_for('web.login') }}" novalidate>
+      <form id="login-form" method="post" action="{{ url_for('web.login') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <label>
-          Usuário
+          Usuário (somente números)
           <input
             type="text"
             name="usuario"
+            inputmode="numeric"
+            pattern="[0-9]+"
             value="{{ usuario }}"
             autocomplete="username"
             placeholder="Seu usuário do SIGAA"
@@ -45,9 +47,10 @@
             required
           />
         </label>
-        <label>
-          Senha
+        <div class="password-field">
+          <label for="senha">Senha</label>
           <input
+            id="senha"
             type="password"
             name="senha"
             autocomplete="current-password"
@@ -55,7 +58,8 @@
             aria-invalid="{{ 'true' if error_message else 'false' }}"
             required
           />
-        </label>
+          <button type="button" id="password-toggle" class="button secondary" aria-controls="senha" hidden>Mostrar senha</button>
+        </div>
 
         {% if error_message %}
           <div class="error-message" role="alert">
